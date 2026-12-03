@@ -1138,11 +1138,12 @@ async function etapaQualificacao(idx, replay = false) {
       state.data.score = score;
       state.data.classificacao = tier.nome;
       state.data.pilaresPrioritarios = top3.map(p => p.nome).join(' | ');
-      const altoRiscoUrgente = score >= 13 && state.data.qualificacao.urgencia === 'Imediatamente';
-      // família já investe bem no cuidado (2 faixas mais altas) → vai direto pro
-      // agendamento da consultoria, sem passar pela oferta do Painel R$47
+      // CRITÉRIO INEGOCIÁVEL: só abre a agenda quem investe nas 2 faixas mais altas
+      // por mês no cuidado. Score e urgência NÃO qualificam sozinhos (caíam leads
+      // sem perfil, ex.: cuidadora com investimento de R$ 3-7 mil). Quem qualifica
+      // vai direto pro agendamento, sem passar pela oferta do Painel R$47.
       state.data.investeAlto = INVESTIMENTOS_ALTOS.includes(state.data.qualificacao.investimento);
-      state.data.qualificado = altoRiscoUrgente || state.data.investeAlto;
+      state.data.qualificado = state.data.investeAlto;
       persist();
       salvarLead('completo');
       dispararLeadQualificado();
@@ -1267,15 +1268,10 @@ async function etapaFinal() {
   renderPainelCard();
   await sleep(2400);
 
-  if (d.qualificado) {
-    await bot(`Pelo que você me contou, <b>${s.primeiro}</b>, esse é um momento que pede atenção mais próxima. Além do Painel, quero te oferecer uma <b>conversa gratuita comigo</b> pra montarmos prioridades específicas pra sua família. Toca no melhor horário 👇`, { delay: 1500 });
-    await sleep(1800);
-    await renderAgenda();
-  } else {
-    await bot('Se preferir conversar comigo antes de decidir, é só chamar no WhatsApp 👇', { delay: 1300 });
-    await sleep(600);
-    addRow('bot', `<a class="cta-btn whats" href="${linkFalarComPatricia()}" target="_blank" rel="noopener" onclick="dispararCliqueWhats()">💬 Falar com a Patrícia no WhatsApp</a>`);
-  }
+  // quem chega aqui NÃO atende ao critério de investimento: sem agenda, só WhatsApp
+  await bot('Se preferir conversar comigo antes de decidir, é só chamar no WhatsApp 👇', { delay: 1300 });
+  await sleep(600);
+  addRow('bot', `<a class="cta-btn whats" href="${linkFalarComPatricia()}" target="_blank" rel="noopener" onclick="dispararCliqueWhats()">💬 Falar com a Patrícia no WhatsApp</a>`);
   state.done = true; persist();
 }
 
