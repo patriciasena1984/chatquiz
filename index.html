@@ -369,7 +369,7 @@
     .cal-embed-slot { min-height: 560px; max-height: 660px; overflow-y: auto; }
     .cal-embed-slot iframe { border: 0; display: block; }
 
-    /* ===== CARD DO PAINEL ESTRATÉGICO DA ROTINA (oferta R$47) ===== */
+    /* ===== CARD DO KIT ROTINA SEGURA DO IDOSO (oferta R$47) ===== */
     .produto-bubble {
       padding: 0 !important; overflow: hidden; width: min(340px, 85vw);
       background: linear-gradient(165deg, #142a20 0%, #1c3a2c 55%, #0f2018 100%) !important;
@@ -409,7 +409,8 @@
       font-size: 13px; color: rgba(255,255,255,.82);
     }
     .pr-disclaimer { margin-top: 8px; font-size: 10px; line-height: 1.4; color: rgba(255,255,255,.4); text-align: center; }
-    .pr-foot b { color: #f0cd86; font-size: 18px; letter-spacing: .03em; }
+    .pr-foot { flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+    .pr-foot b { color: #f0cd86; font-size: 24px; letter-spacing: .03em; white-space: nowrap; }
     .pr-cta {
       display: flex; align-items: center; justify-content: center; gap: 8px;
       margin: 4px 18px 18px; padding: 14px; border-radius: 12px; border: none; cursor: pointer;
@@ -418,6 +419,17 @@
       box-shadow: 0 6px 20px rgba(212,165,102,.35); transition: transform .15s;
     }
     .pr-cta:active { transform: scale(.97); }
+    .pr-hero { display: flex; gap: 14px; align-items: flex-start; margin-top: 14px; position: relative; }
+    .pr-hero .pr-txt { flex: 1; min-width: 0; }
+    .pr-cover { width: 96px; flex: 0 0 auto; border-radius: 6px; box-shadow: 0 8px 22px rgba(0,0,0,.4); }
+    .pr-hero .pr-kicker { margin-top: 0; }
+    .pr-hero .pr-title { font-size: 21px; }
+    .pr-item small { display: block; font-weight: 500; color: #5b6354; font-size: 11px; line-height: 1.35; margin-top: 1px; }
+    .pr-item > span:last-child { flex: 1; min-width: 0; }
+    .pr-garantia { margin-top: 12px; font-size: 12px; line-height: 1.45; color: rgba(255,255,255,.88); text-align: center; }
+    .pr-garantia b { color: #f0cd86; }
+    .pr-autoria { margin-top: 10px; font-size: 11px; color: rgba(255,255,255,.6); text-align: center; line-height: 1.4; }
+    .pr-link { display: block; margin: -6px 18px 6px; text-align: center; font-size: 12.5px; color: #f0cd86; text-decoration: underline; }
 
     /* ===== BLOCO DE PILARES PRIORITÁRIOS ===== */
     .pilar-item { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; }
@@ -491,7 +503,10 @@ const CONFIG = {
   WHATSAPP_NUMERO: '5511912122996',       // <-- seu número com DDI+DDD, só dígitos
   AVATAR_URL: 'patricia.jpg',             // <-- foto da Patrícia (cai no logo.jpg se o arquivo não existir)
   AVATAR_FALLBACK: 'logo.jpg',
-  PRODUTO_CHECKOUT_URL: 'https://pay.onprofit.com.br/MmIQ3jz8?off=t1gWlR', // <-- link de checkout do Painel
+  // Kit Rotina Segura do Idoso (Hubla). Botão de compra = checkout direto + UTMs dinâmicas do quiz;
+  // a página de vendas fica só como link secundário "ver detalhes".
+  KIT_CHECKOUT_URL: 'https://pay.hubla.com.br/3ssc5rALfjYnPtPZi9ql',
+  KIT_PAGINA_URL: 'https://hubla.com.br/g/3ssc5rALfjYnPtPZi9ql',
   CALENDLY_URL: 'https://calendly.com/pattryciasena/30min',
   // aviso exibido antes do calendário enquanto a agenda estiver bloqueada; some sozinho depois da data 'ate' (inclusive)
   CALENDLY_AVISO: { ate: '2026-11-30', texto: 'Minha agenda está cheia até 30/11, então pode ser que o calendário apareça sem horários agora. A partir de 1º de dezembro volto a ter vagas: se não aparecer horário, <b>me chama no WhatsApp</b> que combinamos uma data, ou volte aqui depois dessa data.' },                        // <-- link do Calendly (ex.: https://calendly.com/seu-usuario/30min); vazio = usa a agenda própria abaixo
@@ -519,20 +534,6 @@ const PILARES = {
   participacao: { nome: 'Participação e propósito',    resumo: 'Autonomia, decisões, interesse e papel ativo na vida.' },
   ambiente:   { nome: 'Ambiente seguro',                resumo: 'Riscos da casa, quedas e barreiras à independência.' },
   gestao:     { nome: 'Gestão estratégica do cuidado',  resumo: 'Organização familiar, prevenção e capacidade de resposta.' },
-};
-
-/* Dor concreta por pilar — usada na oferta do Painel pra falar da dor
-   REAL do pilar nº1 de cada lead, em vez de genérico "7 pilares".
-   Baseado na análise de respostas: Movimento (46%) e Rotina cerebral
-   (48%) são, disparado, os pilares nº1 mais comuns. */
-const PILAR_DOR = {
-  movimento: 'tirar seu familiar do sofá/cama com segurança — sem forçar o que o corpo não aguenta mais, reduzindo de verdade o risco de queda',
-  cerebral: 'recolocar horários fixos de sono, estímulo e previsibilidade no dia — pra frear a confusão e a desorientação antes que piorem',
-  cognicao: 'estimular a mente e a comunicação no dia a dia, sem forçar nem invalidar o que ele ainda consegue fazer sozinho',
-  participacao: 'sair do "fazer tudo por ele" sem deixá-lo sozinho — devolvendo pequenas decisões que ele ainda pode ter',
-  nutricao: 'resolver a recusa alimentar e a baixa ingestão de água com estratégias que funcionam, não só "insistir mais"',
-  ambiente: 'identificar e eliminar os riscos de queda da própria casa, sem precisar reformar nada',
-  gestao: 'ter um plano claro de quem faz o quê — pra parar de só reagir quando a emergência já aconteceu',
 };
 
 /* ================================================================
@@ -1165,18 +1166,19 @@ function blocoPilares(top3) {
 }
 
 /* ================================================================
-   CARD DO PAINEL ESTRATÉGICO DA ROTINA (R$47)
+   CARD DO KIT ROTINA SEGURA DO IDOSO (R$47)
    ================================================================ */
-/* Rastreio de clique nos CTAs finais — não sabemos se a pessoa compra
-   (checkout é externo, sem webhook de volta), mas pelo menos sabemos
-   se ela demonstrou intenção clicando. 1x por lead, dispara Pixel
-   (InitiateCheckout) e persiste no Supabase. */
-function dispararCliquePainel() {
+/* Rastreio de clique nos CTAs finais. A compra acontece na Hubla (checkout
+   externo); a venda é ligada ao lead pelas UTMs / pelo webhook de compra.
+   1x por lead, dispara Pixel (InitiateCheckout) e persiste no Supabase.
+   Obs.: o campo no banco continua se chamando painel_click (= clique no
+   botão de compra do produto), pra não mudar o schema nem o histórico. */
+function dispararCliqueKit() {
   if (state.data.painelClick) return;
   state.data.painelClick = true;
   state.data.painelClickEm = new Date().toISOString();
   persist();
-  try { if (window.fbq) fbq('track', 'InitiateCheckout', { content_name: 'Painel Estratégico da Rotina', value: 47, currency: 'BRL' }); } catch (e) {}
+  try { if (window.fbq) fbq('track', 'InitiateCheckout', { content_name: 'Kit Rotina Segura do Idoso', value: 47, currency: 'BRL' }); } catch (e) {}
   salvarLead(state.data.agendado ? 'agendado' : 'completo');
 }
 function dispararCliqueWhats() {
@@ -1186,16 +1188,20 @@ function dispararCliqueWhats() {
   persist();
   salvarLead(state.data.agendado ? 'agendado' : 'completo');
 }
-function linkPainel() {
-  if (CONFIG.PRODUTO_CHECKOUT_URL) return CONFIG.PRODUTO_CHECKOUT_URL;
+/* checkout direto da Hubla + UTMs dinâmicas do quiz.
+   utm_content = pilar que mais pesou + resultado; utm_term = lead_ref (testar se
+   chega no webhook; se não chegar, ligar venda e lead pelo e-mail da compra). */
+function linkKit() {
+  const slug = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const d = state.data;
-  const msg = encodeURIComponent(
-    `Olá! Acabei de fazer o Scanner do Envelhecimento.\n\n` +
-    `Nome: ${d.nome}\nResultado: ${d.classificacao} (${d.score}/28)\n` +
-    `Maior preocupação: ${(d.qualificacao && d.qualificacao.preocupacao) || ''}\n\n` +
-    `Quero acessar o Painel Estratégico da Rotina (R$47)! 📋`
-  );
-  return `https://wa.me/${CONFIG.WHATSAPP_NUMERO}?text=${msg}`;
+  const top1 = pilaresPrioritarios()[0];
+  const u = new URL(CONFIG.KIT_CHECKOUT_URL);
+  u.searchParams.set('utm_source', 'chatquiz');
+  u.searchParams.set('utm_medium', 'quiz');
+  u.searchParams.set('utm_campaign', 'scanner');
+  u.searchParams.set('utm_content', `${top1 ? top1.id : 'geral'}_${slug(d.classificacao) || 'sem-resultado'}`);
+  if (state.leadRef) u.searchParams.set('utm_term', state.leadRef);
+  return u.toString();
 }
 function linkFalarComPatricia() {
   const d = state.data;
@@ -1204,29 +1210,71 @@ function linkFalarComPatricia() {
   );
   return `https://wa.me/${CONFIG.WHATSAPP_NUMERO}?text=${msg}`;
 }
-function renderPainelCard() {
-  const s = safeData();
-  const top1 = pilaresPrioritarios()[0];
-  const dor = PILAR_DOR[top1.id] || 'organizar a rotina pelos 7 Pilares da Preservação, começando pelo que pesa mais agora';
+function renderKitCard() {
+  const item = (n, titulo, det) => `<div class="pr-item"><span class="n">${n}</span><span>${titulo}<small>${det}</small></span></div>`;
   addRow('bot', `
     <div class="pr-body">
       <div class="pr-glow"></div>
       <span class="pr-badge">📋 SEU PRÓXIMO PASSO</span>
-      <div class="pr-kicker">PAINEL ESTRATÉGICO</div>
-      <div class="pr-title">DA ROTINA</div>
-      <div class="pr-tagline">Seu idoso mais ativo em 7 dias*</div>
-      <div class="pr-sub">Comece por <b>${esc(top1.nome)}</b> — o que mais pesou no resultado de ${s.primeiro} — com o passo a passo pra ${dor}.</div>
-      <div class="pr-stack">
-        <div class="pr-item"><span class="n">1º</span> ${esc(top1.nome)}: as 5 ações que não podem esperar + 5 pra quando der</div>
-        <div class="pr-item"><span class="n">✓</span> Os outros 6 Pilares da Preservação também, pra quando precisar deles</div>
-        <div class="pr-item"><span class="n">✓</span> Checklists e painel semanal de estímulos</div>
+      <div class="pr-hero">
+        <img class="pr-cover" src="kit-capa.jpg" alt="Capa do Kit Rotina Segura do Idoso" onerror="this.remove()">
+        <div class="pr-txt">
+          <div class="pr-kicker">KIT</div>
+          <div class="pr-title">ROTINA SEGURA DO IDOSO</div>
+        </div>
       </div>
-      <div class="pr-foot"><b>R$47</b> <span>acesso imediato</span></div>
-      <div class="pr-disclaimer">*Com a aplicação diária das ações do Painel. Resultado varia conforme o caso — não substitui avaliação profissional.</div>
+      <div class="pr-tagline">Cuidar não é fazer tudo sozinha. É ter um plano que a família inteira enxerga.</div>
+      <div class="pr-sub">Tire a rotina da cabeça de uma pessoa só e coloque no papel: <b>quem faz, quando faz, o que observar e a quem recorrer quando algo muda</b>.</div>
+      <div class="pr-stack">
+        ${item('PDF', 'Isso é função do cuidador?', '32 páginas: o que é do cuidador, da família e do profissional de saúde, com teste de sobrecarga e Termo de Atribuições')}
+        ${item('PDF', 'Ferramentas da Rotina', '10 páginas pra imprimir: rotina diária, semana modelo, quadro de responsabilidades e checklist diário')}
+        ${item('PDF', 'Guia de Hidratação', '6 páginas com horários sugeridos e checklist pra geladeira')}
+        ${item('PDF', 'Diário de Sinais e Mudanças', '11 páginas pra registrar sono, apetite, disposição e comportamento')}
+        ${item('PDF', 'Índice e guia de uso', 'a ordem pra começar sem tentar fazer tudo no mesmo dia')}
+        ${item('▶', '4 aulas curtas (cerca de 12 min no total)', 'autonomia, rotina diária, atividades na semana e responsabilidades')}
+      </div>
+      <div class="pr-foot"><b>R$47</b> <span>pagamento único, sem mensalidade</span></div>
+      <div class="pr-garantia">🛡️ <b>Garantia de 7 dias:</b> se não fizer sentido pra você, peça o reembolso sem precisar justificar.</div>
+      <div class="pr-autoria">Dra. Patrícia Sena · fisioterapeuta e gerontóloga<br>CREFITO SP 113811-F</div>
+      <div class="pr-disclaimer">Material educativo de organização da rotina. Não é consulta nem atendimento individual e não substitui avaliação, diagnóstico ou orientação de médico, fisioterapeuta ou enfermeiro.</div>
     </div>
-    <a class="pr-cta" href="${linkPainel()}" target="_blank" rel="noopener" onclick="dispararCliquePainel()">🔓 Acessar o Painel por R$47</a>
-    <p style="margin:-8px 18px 16px;font-size:11.5px;color:rgba(255,255,255,.55);text-align:center;">🔒 Você será direcionado(a) pra uma página segura de pagamento</p>
+    <a class="pr-cta" href="${linkKit()}" target="_blank" rel="noopener" onclick="dispararCliqueKit()">🔓 Quero o Kit por R$47</a>
+    <a class="pr-link" href="${CONFIG.KIT_PAGINA_URL}" target="_blank" rel="noopener">Ver detalhes do Kit</a>
+    <p style="margin:0 18px 16px;font-size:11.5px;color:rgba(255,255,255,.55);text-align:center;">🔒 Pix, cartão ou boleto · pagamento seguro na Hubla (acesso digital)</p>
   `, 'produto-bubble');
+}
+
+/* Dúvidas frequentes respondidas dentro do chat (só fatos confirmados do produto) */
+const FAQ_KIT = [
+  { q: 'É caro?', a: 'São <b>R$ 47, pagamento único</b>, sem mensalidade. Você recebe 5 PDFs e 4 aulas curtas, e tem <b>7 dias de garantia</b>: se não fizer sentido, pede o reembolso sem precisar justificar.' },
+  { q: 'Serve pra idoso acamado?', a: 'Serve pra organizar a rotina, as responsabilidades e a observação das mudanças também quando o idoso precisa de muito apoio. Mas <b>não substitui avaliação clínica, prescrição ou emergência</b>. Se houver sintoma, queda, dúvida de medicação ou urgência, o caminho é procurar um profissional de saúde: o Kit não é solução clínica.' },
+  { q: 'Preciso de cuidador?', a: 'Não. Serve pra quem cuida sozinha e pra quem já tem cuidador. A peça central, <b>"Isso é função do cuidador?"</b>, separa o que é do cuidador e o que é da família, com os combinados por escrito.' },
+  { q: 'Já baixei o Plano gratuito', a: 'O Kit é diferente. O Plano mostra a semana; o Kit é a <b>rotina inteira no papel</b>: quem faz, quando faz, o que observar e o que é função do cuidador e da família, com 5 PDFs e 4 aulas.' },
+  { q: 'Como recebo? É físico?', a: 'É <b>digital</b>. Depois da confirmação do pagamento, você acessa a área de membros da Hubla, com login próprio, no celular ou no computador. As ferramentas podem ser impressas em casa. Se o e-mail não chegar, olhe o spam/lixo eletrônico e confira se é o mesmo e-mail usado na compra. O acesso é pessoal.' },
+];
+async function perguntasKit() {
+  const restantes = FAQ_KIT.slice();
+  const whats = () => addRow('bot', `<a class="cta-btn whats" href="${linkFalarComPatricia()}" target="_blank" rel="noopener" onclick="dispararCliqueWhats()">💬 Falar com a Patrícia no WhatsApp</a>`);
+  await bot('Ficou com alguma dúvida antes de decidir? Toca numa pergunta 👇', { delay: 1200 });
+  const ciclo = () => {
+    const extras = ['💬 Prefiro falar com a Patrícia', 'Já entendi'];
+    askChips(restantes.map(f => f.q).concat(extras), async (opt) => {
+      user(opt);
+      if (opt === extras[0]) {
+        await bot('Claro 💛 É só me chamar no WhatsApp 👇', { delay: 900 });
+        whats(); return;
+      }
+      if (opt === extras[1]) {
+        await bot('Combinado 💛 O Kit fica aí no cartão acima quando você quiser. E, se surgir qualquer dúvida, me chama no WhatsApp 👇', { delay: 1000 });
+        whats(); return;
+      }
+      const i = restantes.findIndex(f => f.q === opt);
+      const f = restantes.splice(i, 1)[0];
+      await bot(f.a, { delay: 1300 });
+      ciclo();
+    });
+  };
+  ciclo();
 }
 
 /* ================================================================
@@ -1251,7 +1299,7 @@ async function etapaFinal() {
   await sleep(1600);
 
   if (d.investeAlto) {
-    // família já investe bem no cuidado → pula o Painel, vai direto pro agendamento
+    // família já investe bem no cuidado → pula a oferta do Kit, vai direto pro agendamento
     await bot(`Pelo que você me contou, <b>${s.primeiro}</b>, sua família já está estruturada pra investir num cuidado de verdade. Prefiro te conhecer numa conversa — vou entender a fundo a rotina do seu familiar e já trago prioridades específicas, sem custo. Toca no melhor horário 👇`, { delay: 1600 });
     await sleep(1800);
     await renderAgenda();
@@ -1259,19 +1307,25 @@ async function etapaFinal() {
     return;
   }
 
-  {
-    const dorTop1 = PILAR_DOR[top3[0].id] || 'organizar a rotina pelos 7 Pilares da Preservação';
-    await bot(`O <b>Painel Estratégico da Rotina</b> te dá o passo a passo pra ${dorTop1} — começando por <b>${esc(top3[0].nome)}</b>, que foi o que mais pesou no resultado de ${s.primeiro}.`, { delay: 1500 });
+  // abertura personalizada pelo pilar que mais pesou e pelo resultado; o Kit é o mesmo pra todos
+  const top1 = top3[0];
+  const pil = esc(top1.nome);
+  let abertura;
+  if (d.classificacao === 'Capacidades preservadas') {
+    abertura = `Você viu que <b>${pil}</b> é o ponto que mais pede atenção, ${s.primeiro}, mas a base está boa. Aqui o caminho é <b>prevenção e autonomia</b>: manter o que está bom com uma rotina visível pra família inteira. O <b>Kit Rotina Segura do Idoso</b> foi feito pra isso 💛`;
+  } else if (d.classificacao === 'Declínio silencioso') {
+    abertura = `Você viu que <b>${pil}</b> foi o que mais pesou no resultado, ${s.primeiro}. Quando os sinais ainda são discretos, o melhor momento de agir é agora, e não é fazendo tudo de uma vez: é colocando a rotina no papel, começando por aí. O <b>Kit Rotina Segura do Idoso</b> foi feito pra isso 💛`;
+  } else {
+    abertura = `Você viu que <b>${pil}</b> foi o que mais pesou no resultado, ${s.primeiro}. O próximo passo não é fazer tudo de uma vez: é <b>colocar a rotina no papel, começando por aí</b>, pra ela não ficar na cabeça de uma pessoa só. O <b>Kit Rotina Segura do Idoso</b> foi feito pra isso. Ele organiza a rotina da família e não substitui a avaliação de um profissional de saúde 💛`;
   }
+  await bot(abertura, { delay: 1500 });
   await sleep(1800);
 
-  renderPainelCard();
+  renderKitCard();
   await sleep(2400);
 
-  // quem chega aqui NÃO atende ao critério de investimento: sem agenda, só WhatsApp
-  await bot('Se preferir conversar comigo antes de decidir, é só chamar no WhatsApp 👇', { delay: 1300 });
-  await sleep(600);
-  addRow('bot', `<a class="cta-btn whats" href="${linkFalarComPatricia()}" target="_blank" rel="noopener" onclick="dispararCliqueWhats()">💬 Falar com a Patrícia no WhatsApp</a>`);
+  // quem chega aqui NÃO atende ao critério de investimento: sem agenda
+  await perguntasKit();
   state.done = true; persist();
 }
 
