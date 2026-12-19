@@ -36,7 +36,7 @@ def buscar(env):
     desde = (datetime.now(timezone.utc) - timedelta(days=JANELA_DIAS)).strftime('%Y-%m-%dT%H:%M:%SZ')
     faixas = ','.join('"%s"' % f for f in FAIXAS_ALTAS)
     qs = urllib.parse.urlencode({
-        'select': 'nome,whatsapp,created_at,classificacao,pilares_prioritarios,urgencia,parentesco,investimento_mensal,lead_score',
+        'select': 'lead_ref,email,nome,whatsapp,created_at,classificacao,pilares_prioritarios,urgencia,parentesco,investimento_mensal,lead_score',
         'investimento_mensal': 'in.(%s)' % faixas,
         'agendado': 'eq.false',
         'created_at': 'gte.' + desde,
@@ -48,6 +48,24 @@ def buscar(env):
         env['SUPABASE_DIAG_URL'].rstrip('/') + '/rest/v1/diag_instagram_leads?' + qs,
         headers={'apikey': env['SUPABASE_DIAG_SERVICE'], 'Authorization': 'Bearer ' + env['SUPABASE_DIAG_SERVICE']})
     return json.load(urllib.request.urlopen(req, timeout=30))
+
+def compradores(env):
+    """Quem já comprou o Kit (tabela kit_vendas, preenchida pelo webhook da Hubla).
+    Se a tabela ainda não existe, devolve vazio e a lista sai sem esse filtro."""
+    refs, emails, fones = set(), set(), set()
+    try:
+        qs = urllib.parse.urlencode({'select': 'lead_ref,comprador_email,comprador_whatsapp',
+                                     'status': 'eq.paid', 'sandbox': 'eq.false', 'limit': '1000'})
+        req = urllib.request.Request(
+            env['SUPABASE_DIAG_URL'].rstrip('/') + '/rest/v1/kit_vendas?' + qs,
+            headers={'apikey': env['SUPABASE_DIAG_SERVICE'], 'Authorization': 'Bearer ' + env['SUPABASE_DIAG_SERVICE']})
+        for v in json.load(urllib.request.urlopen(req, timeout=30)):
+            if v.get('lead_ref'): refs.add(v['lead_ref'])
+            if v.get('comprador_email'): emails.add(v['comprador_email'].lower())
+            if v.get('comprador_whatsapp'): fones.add(re.sub(r'\D', '', v['comprador_whatsapp']))
+    except Exception:
+        pass
+    return refs, emails, fones
 
 def msg1(nome, pilar):
     return (f"Oi, {nome}! Aqui é a Patrícia 💛\n"
@@ -69,12 +87,15 @@ def msg2(nome):
 def main():
     env = ler_env()
     leads = buscar(env)
+    c_refs, c_emails, c_fones = compradores(env)
     agora = datetime.now(BRT)
     linhas, n1, n2 = [], 0, 0
     for x in leads:
         tel = re.sub(r'\D', '', x.get('whatsapp') or '')
         if not tel:
             continue
+        if x.get('lead_ref') in c_refs or (x.get('email') or '').lower() in c_emails or tel in c_fones:
+            continue  # já comprou o Kit
         nome = (x.get('nome') or '').strip().split(' ')[0].capitalize() or 'tudo bem'
         pilar = ((x.get('pilares_prioritarios') or '').split(' | ')[0] or 'a rotina').strip()
         dias = (agora - parse_dt(x['created_at']).astimezone(BRT)).days

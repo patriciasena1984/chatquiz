@@ -134,3 +134,37 @@ alter table public.diag_instagram_leads
   add column if not exists painel_click_em timestamptz,
   add column if not exists whats_click     boolean not null default false,
   add column if not exists whats_click_em  timestamptz;
+
+-- ================================================================
+-- VENDAS DO KIT ROTINA SEGURA DO IDOSO (webhook da Hubla)
+-- Uma linha por venda (fatura). Ligada ao lead do quiz por lead_ref
+-- (utm_term do checkout → e-mail → WhatsApp). Só o backend (service_role)
+-- lê e grava: RLS ligado e nenhuma policy pública.
+-- ================================================================
+create table if not exists public.kit_vendas (
+  invoice_id          text primary key,
+  pedido_id           text not null default '',
+  status              text not null default 'paid',      -- paid | refunded
+  produto_id          text not null default '',
+  produto_nome        text not null default '',
+  valor_cents         integer,
+  metodo              text not null default '',
+  parcelas            integer,
+  comprador_nome      text not null default '',
+  comprador_email     text not null default '',
+  comprador_whatsapp  text not null default '',
+  lead_ref            text not null default '',
+  ligado_por          text not null default '',          -- utm_term | email | whatsapp | ''
+  utm_source          text not null default '',
+  utm_medium          text not null default '',
+  utm_campaign        text not null default '',
+  utm_content         text not null default '',
+  utm_term            text not null default '',
+  pago_em             timestamptz,
+  reembolsado_em      timestamptz,
+  sandbox             boolean not null default false,    -- true = evento de teste da Hubla
+  recebido_em         timestamptz not null default now(),
+  atualizado_em       timestamptz not null default now()
+);
+create index if not exists kit_vendas_lead_ref_idx on public.kit_vendas (lead_ref);
+alter table public.kit_vendas enable row level security;
